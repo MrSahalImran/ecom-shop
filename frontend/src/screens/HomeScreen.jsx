@@ -1,8 +1,19 @@
 import { Row, Col } from "react-bootstrap";
-import products from "../../product";
 import Product from "../components/Product";
+import { useEffect, useState } from "react";
+import axiosInstance from "../utils/axiosInstance";
 
 const HomeScreen = () => {
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      const { data } = await axiosInstance.get("/products");
+      setProducts(data);
+    };
+    fetchProducts();
+  }, []);
+
   return (
     <>
       <h1>Latest</h1>
