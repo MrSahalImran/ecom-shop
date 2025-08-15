@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { reviewSchema } from "./review.models";
+import { reviewSchema } from "./review.models.js";
 
 const productSchema = new mongoose.Schema(
   {
