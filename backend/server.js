@@ -5,6 +5,7 @@ import cors from "cors";
 import connectDB from "./config/db.js";
 import productRouter from "./routes/product.routes.js";
 import { errorHandler, notFound } from "./utils/error-handler.js";
+import userRouter from "./routes/user.routes.js";
 
 const PORT = process.env.PORT || 6000;
 
@@ -19,6 +20,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/products", productRouter);
+app.use("/api/users", userRouter);
 
 app.use(notFound);
 app.use(errorHandler);
