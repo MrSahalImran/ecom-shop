@@ -15,7 +15,7 @@ import { admin, protect } from "../middlewares/auth.middlewares.js";
 const userRouter = express.Router();
 
 userRouter.route("/").post(registerUser).get(protect, admin, getUsers);
-userRouter.post("/logout", protect, logoutUser);
+userRouter.post("/logout", logoutUser);
 userRouter.post("/login", authUser);
 userRouter
   .route("/profile")
