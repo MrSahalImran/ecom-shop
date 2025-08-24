@@ -10,7 +10,17 @@ import { generateToken } from "../utils/generateToken.js";
 export const authUser = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
+  if (!email || !password) {
+    res.status(400);
+    throw new Error("Email and password are required");
+  }
+
   const user = await User.findOne({ email });
+
+  if (!user) {
+    res.status(401);
+    throw new Error("Invalid email or password");
+  }
 
   const isMatch = await bcrypt.compare(password, user.password);
 
