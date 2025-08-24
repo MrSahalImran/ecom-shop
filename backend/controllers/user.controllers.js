@@ -1,12 +1,32 @@
 import { asyncHandler } from "../utils/async-handler.js";
 import { User } from "../models/user.models.js";
+import bcrypt from "bcryptjs";
+import { generateToken } from "../utils/generateToken.js";
 
 // @desc Auth user & get token
 // @route POST /api/users/login
 // @access Public
 
 export const authUser = asyncHandler(async (req, res) => {
-  res.send("auth user");
+  const { email, password } = req.body;
+
+  const user = await User.findOne({ email });
+
+  const isMatch = await bcrypt.compare(password, user.password);
+
+  if (user && isMatch) {
+    generateToken(res, user._id);
+
+    res.status(200).json({
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      isAdmin: user.isAdmin,
+    });
+  } else {
+    res.status(401);
+    throw new Error("Invalid email or password");
+  }
 });
 
 // @desc Register user & get token
@@ -14,7 +34,34 @@ export const authUser = asyncHandler(async (req, res) => {
 // @access Public
 
 export const registerUser = asyncHandler(async (req, res) => {
-  res.send("register user");
+  const { name, email, password } = req.body;
+
+  const userExists = await User.findOne({ email });
+
+  if (userExists) {
+    res.status(400);
+    throw new Error("User already exists");
+  }
+
+  const user = await User.create({
+    name,
+    email,
+    password,
+  });
+
+  if (user) {
+    generateToken(res, user._id);
+
+    res.status(201).json({
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      isAdmin: user.isAdmin,
+    });
+  } else {
+    res.status(400);
+    throw new Error("Invalid user data");
+  }
 });
 
 // @desc Logout user & clear cookie
@@ -22,7 +69,9 @@ export const registerUser = asyncHandler(async (req, res) => {
 // @access Private
 
 export const logoutUser = asyncHandler(async (req, res) => {
-  res.send("logout user");
+  res.cookie("jwt", "", { expires: new Date(0), httpOnly: true });
+
+  res.status(200).json({ message: "Logged out successfully" });
 });
 
 // @desc Get user profile
@@ -30,7 +79,18 @@ export const logoutUser = asyncHandler(async (req, res) => {
 // @access Private
 
 export const getUserProfile = asyncHandler(async (req, res) => {
-  res.send("Profile user");
+  const user = await User.findById(req.user._id);
+
+  if (user) {
+    res.status(200).json({
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      isAdmin: user.isAdmin,
+    });
+  } else {
+    res.status(404).json({ message: "User not Found" });
+  }
 });
 
 // @desc Update user profile
@@ -38,7 +98,28 @@ export const getUserProfile = asyncHandler(async (req, res) => {
 // @access Private
 
 export const updateUserProfile = asyncHandler(async (req, res) => {
-  res.send("update Profile user");
+  const user = await User.findById(req.user._id);
+
+  if (user) {
+    user.name = req.body.name || user.name;
+    user.email = req.body.email || user.email;
+
+    if (req.body.password) {
+      user.password = req.body.password;
+    }
+
+    const updatedUser = await user.save();
+
+    res.status(200).json({
+      _id: updatedUser._id,
+      name: updatedUser.name,
+      email: updatedUser.email,
+      isAdmin: updatedUser.isAdmin,
+    });
+  } else {
+    res.status(404);
+    throw new Error("User not Found");
+  }
 });
 
 // @desc Update users profile
@@ -62,7 +143,7 @@ export const getUserById = asyncHandler(async (req, res) => {
 // @access Private/Admin
 
 export const deleteUser = asyncHandler(async (req, res) => {
-  res.send("Delete user");
+  res.send("Delete user ");
 });
 
 // @desc Update user
